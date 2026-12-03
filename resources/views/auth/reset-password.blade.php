@@ -5,6 +5,8 @@
         <section class="auth-form-side">
             <a class="auth-mobile-brand" href="{{ route('login') }}"><span class="brand-mark" aria-hidden="true">✦</span><span><strong>Safar</strong><small>UMROH &amp; HAJI</small></span></a>
             <div class="auth-card">
+                @include('auth.partials.illustration')
+                <div class="auth-card-form">
                 <div class="auth-heading">
                     <span class="auth-kicker">PEMULIHAN AKUN</span>
                     <h2>Buat kata sandi baru</h2>
@@ -30,6 +32,7 @@
                     <button class="auth-submit" type="submit"><span>Simpan kata sandi baru</span></button>
                 </form>
                 <p class="auth-register"><a href="{{ route('login') }}">Kembali ke halaman masuk</a></p>
+                </div>
             </div>
         </section>
     </main>

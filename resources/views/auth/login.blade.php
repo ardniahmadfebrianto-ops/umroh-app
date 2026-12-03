@@ -71,8 +71,8 @@
                     </button>
                 </form>
 
-                <p class="auth-register">Belum punya akun? <a href="{{ route('register') }}">Daftar sekarang</a></p>
                 <div class="auth-security"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.5"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data akun Anda terlindungi dengan aman</div>
+                <p class="auth-register">Belum punya akun? <a href="{{ route('register') }}">Daftar akun</a></p>
                 </div>
             </div>
             <p class="auth-copyright">© {{ date('Y') }} Safar Umroh. Perjalanan ibadah yang lebih terencana.</p>

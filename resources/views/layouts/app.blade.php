@@ -14,7 +14,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
+    <body class="font-sans antialiased {{ request()->routeIs('profile*') ? 'profile-scroll-page' : '' }}">
         <div class="app-shell" data-app-shell>
             @include('layouts.sidebar')
 
@@ -30,6 +30,16 @@
                             <h1>Safar Umroh</h1>
                         @endif
                     </div>
+
+                    @if(config('services.webpush.public_key'))
+                        <button type="button" class="topbar-action push-notification-toggle" data-push-toggle
+                            data-public-key="{{ config('services.webpush.public_key') }}"
+                            data-store-url="{{ route('push-subscriptions.store') }}"
+                            data-delete-url="{{ route('push-subscriptions.destroy') }}"
+                            aria-live="polite"><span class="push-toggle-icon" aria-hidden="true">♧</span><span data-push-label>Aktifkan notifikasi</span></button>
+                    @else
+                        <span class="push-config-notice" title="Kunci VAPID belum terbaca oleh aplikasi">Notifikasi belum dikonfigurasi</span>
+                    @endif
 
                     @if(request()->routeIs('dashboard') && auth()->user()->can('manage-packages'))
                         <a href="{{ route('admin.packages') }}" class="topbar-action">

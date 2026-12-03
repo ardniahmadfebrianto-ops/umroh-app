@@ -3,6 +3,8 @@
         <section class="auth-form-side">
             <a class="auth-mobile-brand" href="{{ route('dashboard') }}"><span class="brand-mark" aria-hidden="true">✦</span><span><strong>Safar</strong><small>UMROH &amp; HAJI</small></span></a>
             <div class="auth-card">
+                @include('auth.partials.illustration')
+                <div class="auth-card-form">
                 <div class="auth-heading">
                     <span class="auth-kicker">KONFIRMASI KEAMANAN</span>
                     <h2>Konfirmasi kata sandi</h2>
@@ -17,6 +19,7 @@
                     </div>
                     <button class="auth-submit" type="submit"><span>Konfirmasi</span></button>
                 </form>
+                </div>
             </div>
         </section>
     </main>

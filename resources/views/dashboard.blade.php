@@ -26,19 +26,17 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 @forelse ($packages as $package)
+                    @php($nextPackageDeparture = $package->departures->first())
+                    @php($packageQuota = $package->departures->sum('quota'))
                     <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700 hover:shadow-lg transition">
                         <div class="p-6">
                             <h3 class="text-xl font-bold dark:text-white">{{ $package->name }}</h3>
                             <p class="text-emerald-600 font-bold text-2xl mt-2">Rp {{ number_format($package->price, 0, ',', '.') }}</p>
                             
                             <div class="mt-4 flex items-center justify-between text-sm text-gray-500">
-                                <span>📅 {{ $package->departure_date }}</span>
-                                <span>👥 Sisa: {{ $package->quota }}</span>
+                                <span>📅 {{ $nextPackageDeparture ? $nextPackageDeparture->departure_date->format('d/m/Y') : 'Jadwal menyusul' }}</span>
+                                <span>👥 Kuota: {{ $packageQuota }}</span>
                             </div>
-
-                            <button class="w-full mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition shadow-md shadow-emerald-200">
-                                Daftar Sekarang
-                            </button>
                         </div>
                     </div>
                 @empty

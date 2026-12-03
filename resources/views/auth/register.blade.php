@@ -5,6 +5,8 @@
         <section class="auth-form-side">
             <a class="auth-mobile-brand" href="{{ route('login') }}"><span class="brand-mark" aria-hidden="true">✦</span><span><strong>Safar</strong><small>UMROH &amp; HAJI</small></span></a>
             <div class="auth-card">
+                @include('auth.partials.illustration')
+                <div class="auth-card-form">
                 <div class="auth-heading">
                     <span class="auth-kicker">MULAI PERJALANAN ANDA</span>
                     <h2>Buat akun baru</h2>
@@ -35,6 +37,7 @@
                     <button class="auth-submit" type="submit"><span>Daftar akun</span><svg class="auth-submit-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 </form>
                 <p class="auth-register">Sudah punya akun? <a href="{{ route('login') }}">Masuk</a></p>
+                </div>
             </div>
             <p class="auth-copyright">© {{ date('Y') }} Safar Umroh.</p>
         </section>

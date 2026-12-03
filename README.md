@@ -29,11 +29,11 @@ Aplikasi Laravel untuk melihat paket umroh, mengelola paket, dan mengatur akun j
 - resources/views/: halaman Blade dan layout.
 - database/migrations/: skema tabel.
 
-Request divalidasi di controller sebelum perubahan disimpan melalui model. Pendaftaran publik selalu membuat akun dengan role jamaah; hanya role admin yang dapat mengelola paket.
+Request divalidasi di controller sebelum perubahan disimpan melalui model. Pembuatan akun publik dinonaktifkan; hanya role admin yang dapat mengelola paket.
 
 ## Menetapkan pengelola
 
-Buat akun dari halaman pendaftaran. Lalu ubah role akun tersebut melalui Tinker:
+Buat akun pengelola melalui seeder atau Tinker, lalu ubah role akun tersebut melalui Tinker:
 
        php artisan tinker
 
@@ -49,5 +49,21 @@ Di prompt Tinker, jalankan:
 - Dashboard jamaah dan daftar paket.
 - Halaman admin untuk melihat dan menambahkan paket.
 - Pengaturan profil dan kata sandi.
+- Web Push untuk memberi tahu jamaah ketika pendaftarannya disetujui.
 
 Pengiriman tautan reset kata sandi memerlukan konfigurasi mail di .env.
+
+## Mengaktifkan Web Push
+
+1. Generate kunci VAPID satu kali:
+
+       php artisan webpush:keys
+
+2. Salin `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` ke `.env`, lalu isi `VAPID_SUBJECT` dengan alamat email pengelola yang valid. Jangan bagikan kunci privat.
+3. Jalankan migrasi:
+
+       php artisan migrate
+
+4. Jalankan aplikasi melalui HTTPS (atau `localhost` saat pengembangan), login di browser, lalu tekan **Aktifkan notifikasi** dan izinkan notifikasi.
+
+Notifikasi dikirim ketika admin menyetujui pendaftaran. Browser harus mendukung Push API dan service worker. Kunci VAPID harus tetap sama setelah subscription dibuat.
