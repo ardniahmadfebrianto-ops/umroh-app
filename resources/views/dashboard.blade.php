@@ -10,15 +10,15 @@
             @if(auth()->user()->role === 'admin')
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-emerald-100 dark:border-emerald-900">
-                    <p class="text-emerald-600 font-bold uppercase text-xs tracking-wider">Total Jamaah</p>
+                    <p class="text-emerald-600 font-bold uppercase text-sm tracking-wider">Total Jamaah</p>
                     <h3 class="text-3xl font-bold dark:text-white">128</h3>
                 </div>
                 <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-amber-100 dark:border-amber-900">
-                    <p class="text-amber-600 font-bold uppercase text-xs tracking-wider">Pending Payment</p>
+                    <p class="text-amber-600 font-bold uppercase text-sm tracking-wider">Pending Payment</p>
                     <h3 class="text-3xl font-bold dark:text-white">Rp 450.000.000</h3>
                 </div>
                 <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-blue-100 dark:border-blue-900">
-                    <p class="text-blue-600 font-bold uppercase text-xs tracking-wider">Total Revenue</p>
+                    <p class="text-blue-600 font-bold uppercase text-sm tracking-wider">Total Revenue</p>
                     <h3 class="text-3xl font-bold dark:text-white">Rp 4.2B</h3>
                 </div>
             </div>

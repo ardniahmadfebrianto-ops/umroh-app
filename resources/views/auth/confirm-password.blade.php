@@ -5,20 +5,19 @@
             <div class="auth-card">
                 @include('auth.partials.illustration')
                 <div class="auth-card-form">
-                <div class="auth-heading">
-                    <span class="auth-kicker">KONFIRMASI KEAMANAN</span>
-                    <h2>Konfirmasi kata sandi</h2>
-                    <p>Masukkan kata sandi Anda untuk melanjutkan ke area yang aman.</p>
-                </div>
-                <form method="POST" action="{{ route('password.confirm') }}" class="auth-form">
-                    @csrf
-                    <div class="auth-field">
-                        <label for="password">Kata sandi</label>
-                        <div class="auth-input-wrap"><input id="password" name="password" type="password" required autocomplete="current-password" autofocus></div>
-                        <x-input-error :messages="$errors->get('password')" class="auth-error" />
+                    <div class="auth-heading">
+                        <span class="auth-kicker">KONFIRMASI KEAMANAN</span>
+                        <h2>Konfirmasi kata sandi</h2>
+                        <p>Masukkan kata sandi Anda untuk melanjutkan ke area yang aman.</p>
                     </div>
-                    <button class="auth-submit" type="submit"><span>Konfirmasi</span></button>
-                </form>
+                    <form method="POST" action="{{ route('password.confirm') }}" class="auth-form" data-loading-form>
+                        @csrf
+                        <x-auth-field id="password" type="password" label="Kata sandi" icon="lock" placeholder="Masukkan kata sandi" autocomplete="current-password" validate="required" toggle autofocus />
+                        <button class="auth-submit" type="submit">
+                            <span class="auth-submit-label">Konfirmasi</span>
+                            <span class="button-loading"><span class="mini-skeleton" aria-hidden="true"></span><span class="sr-only">Memeriksa...</span></span>
+                        </button>
+                    </form>
                 </div>
             </div>
         </section>

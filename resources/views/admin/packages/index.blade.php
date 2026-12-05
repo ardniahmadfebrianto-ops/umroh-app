@@ -8,9 +8,6 @@
     </x-slot>
 
     <div class="admin-packages-page package-management-page">
-        @if (session('status'))
-            <div class="package-status" role="status">{{ session('status') }}</div>
-        @endif
         <section class="admin-panel package-list-panel">
             <div class="admin-panel-heading package-list-heading">
                 <span class="panel-heading-icon" aria-hidden="true">
@@ -63,8 +60,8 @@
                                 </td>
                                 <td class="package-actions">
                                     <a class="package-action package-action-edit" href="{{ route('admin.packages.departures', $package) }}">Jadwal</a>
-                                    <a class="package-action package-action-edit" href="{{ route('admin.packages.edit', $package) }}" aria-label="Edit {{ $package->name }}">Edit</a>
-                                    <form method="POST" action="{{ route('admin.packages.destroy', $package) }}" onsubmit="return confirm('Hapus paket ini beserta semua jadwal keberangkatannya?')">
+                                    <button type="button" class="package-action package-action-edit" data-modal-open="package-edit-{{ $package->id }}" aria-label="Edit {{ $package->name }}">Edit</button>
+                                    <form method="POST" action="{{ route('admin.packages.destroy', $package) }}" data-confirm="Paket ini beserta semua jadwal keberangkatannya akan dihapus permanen." data-confirm-title="Hapus paket?">
                                         @csrf
                                         @method('DELETE')
                                         <button class="package-action package-action-delete" type="submit" aria-label="Hapus {{ $package->name }}">Hapus</button>
@@ -79,7 +76,7 @@
             </div>
         </section>
 
-        <dialog class="package-modal" data-package-modal @if ($errors->any()) data-open-on-load @endif aria-labelledby="package-modal-title">
+        <dialog class="package-modal" data-package-modal @if ($errors->any() && old('_dialog', 'new') === 'new') data-open-on-load @endif aria-labelledby="package-modal-title">
             <section class="admin-panel package-modal-panel">
                 <div class="admin-panel-heading">
                     <span class="panel-heading-icon" aria-hidden="true">
@@ -94,6 +91,7 @@
                 <div class="admin-panel-body">
                     <form method="POST" action="{{ route('admin.packages.store') }}" class="package-form">
                         @csrf
+                        <input type="hidden" name="_dialog" value="new">
                         <div class="package-form-field package-form-full">
                             <x-input-label for="name" value="Nama paket" />
                             <x-text-input id="name" name="name" type="text" class="package-form-input" :value="old('name')" placeholder="Contoh: Umroh Reguler" required />
@@ -136,5 +134,54 @@
                 </div>
             </section>
         </dialog>
+
+        @foreach ($packages as $package)
+            @php($reopen = $errors->any() && old('_dialog') === 'edit-'.$package->id)
+            <dialog class="package-modal" data-modal id="package-edit-{{ $package->id }}" aria-labelledby="package-edit-title-{{ $package->id }}" @if ($reopen) data-open-on-load @endif>
+                <section class="admin-panel package-modal-panel">
+                    <div class="admin-panel-heading">
+                        <span class="panel-heading-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <div>
+                            <h2 id="package-edit-title-{{ $package->id }}">Edit paket</h2>
+                            <p>Nama, harga, dan fasilitas berlaku untuk semua jadwal paket ini.</p>
+                        </div>
+                        <button class="package-modal-close" type="button" data-modal-close aria-label="Tutup modal">&times;</button>
+                    </div>
+                    <div class="admin-panel-body">
+                        <form method="POST" action="{{ route('admin.packages.update', $package) }}" class="package-form">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="_dialog" value="edit-{{ $package->id }}">
+                            <div class="package-form-field package-form-full">
+                                <x-input-label for="edit-name-{{ $package->id }}" value="Nama paket" />
+                                <x-text-input id="edit-name-{{ $package->id }}" name="name" type="text" class="package-form-input" :value="$reopen ? old('name') : $package->name" required />
+                                <x-input-error :messages="$reopen ? $errors->get('name') : []" class="package-form-error" />
+                            </div>
+                            <div class="package-form-field package-form-full">
+                                <x-input-label for="edit-duration-{{ $package->id }}" value="Durasi perjalanan (hari)" />
+                                <x-text-input id="edit-duration-{{ $package->id }}" name="duration_days" type="number" min="1" max="365" class="package-form-input" :value="$reopen ? old('duration_days') : $package->duration_days" required />
+                                <x-input-error :messages="$reopen ? $errors->get('duration_days') : []" class="package-form-error" />
+                            </div>
+                            <div class="package-form-field package-form-full">
+                                <x-input-label for="edit-price-{{ $package->id }}" value="Harga per jamaah (Rupiah)" />
+                                <x-text-input id="edit-price-{{ $package->id }}" name="price" type="number" min="0" step="1000" class="package-form-input" :value="$reopen ? old('price') : $package->price" required />
+                                <x-input-error :messages="$reopen ? $errors->get('price') : []" class="package-form-error" />
+                            </div>
+                            <div class="package-form-field package-form-full">
+                                <x-input-label for="edit-description-{{ $package->id }}" value="Deskripsi dan fasilitas" />
+                                <textarea id="edit-description-{{ $package->id }}" name="description" rows="5" class="package-form-input package-form-textarea" required>{{ $reopen ? old('description') : $package->description }}</textarea>
+                                <x-input-error :messages="$reopen ? $errors->get('description') : []" class="package-form-error" />
+                            </div>
+                            <div class="package-edit-actions">
+                                <button type="button" class="package-cancel" data-modal-close>Batal</button>
+                                <button class="package-submit" type="submit">Simpan perubahan</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </dialog>
+        @endforeach
     </div>
 </x-app-layout>

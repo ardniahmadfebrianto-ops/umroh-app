@@ -19,11 +19,11 @@ class PasswordUpdateTest extends TestCase
 
         $this->put(route('profile.password.update'), [
             'current_password' => 'password',
-            'password' => 'new-password',
-            'password_confirmation' => 'new-password',
+            'password' => 'N3w-Passw0rd!',
+            'password_confirmation' => 'N3w-Passw0rd!',
         ])->assertRedirect();
 
-        $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
+        $this->assertTrue(Hash::check('N3w-Passw0rd!', $user->refresh()->password));
     }
 
     public function test_correct_password_must_be_provided_to_update_password(): void
@@ -35,8 +35,8 @@ class PasswordUpdateTest extends TestCase
         $this->from(route('profile'))
             ->put(route('profile.password.update'), [
                 'current_password' => 'wrong-password',
-                'password' => 'new-password',
-                'password_confirmation' => 'new-password',
+                'password' => 'N3w-Passw0rd!',
+                'password_confirmation' => 'N3w-Passw0rd!',
             ])->assertSessionHasErrors('current_password');
     }
 }

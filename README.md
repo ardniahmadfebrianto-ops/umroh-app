@@ -53,6 +53,13 @@ Di prompt Tinker, jalankan:
 
 Pengiriman tautan reset kata sandi memerlukan konfigurasi mail di .env.
 
+## Mengaktifkan WhatsApp (Fonnte)
+
+1. Hubungkan nomor pengirim di dashboard Fonnte, lalu salin token perangkat ke `FONNTE_TOKEN` di `.env`.
+2. Jalankan `php artisan migrate` untuk menambah kolom `users.phone` dan status kirim WhatsApp.
+
+Nomor WhatsApp jamaah diambil otomatis dari formulir pendaftaran paket dan tersimpan ke profil, jadi admin tidak mengisi manual. Pengingat manasik dan siaran admin dikirim ke browser dan WhatsApp sekaligus. Isi pesan boleh memakai `{nama}`, `{paket}`, `{tanggal_berangkat}`, `{tanggal_manasik}`. Jamaah menjawab hadir atau tidak lewat tautan di pesan WhatsApp.
+
 ## Mengaktifkan Web Push
 
 1. Generate kunci VAPID satu kali:

@@ -11,9 +11,6 @@
         <button class="sidebar-mobile-close" type="button" data-sidebar-close aria-label="Tutup menu navigasi">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
-        <button class="sidebar-collapse" type="button" data-sidebar-collapse aria-label="Kecilkan sidebar" aria-expanded="true">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
     </div>
 
     <div class="sidebar-section-label">MENU UTAMA</div>
@@ -22,11 +19,20 @@
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="5" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="11" width="7" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="8" height="7" rx="2" stroke="currentColor" stroke-width="1.7"/></svg>
             <span>Dashboard</span>
         </a>
+        <a href="{{ route('inbox.index') }}" class="sidebar-link {{ request()->routeIs('inbox.*') ? 'is-active' : '' }}" @if(request()->routeIs('inbox.*')) aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6m-16 0v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4m-16 0h4.5l1 2h5l1-2H20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Kotak Masuk</span>
+            <b class="sidebar-badge" data-sidebar-unread hidden>0</b>
+        </a>
         <a href="{{ route('umrah-prayers') }}" class="sidebar-link {{ request()->routeIs('umrah-prayers') ? 'is-active' : '' }}" @if(request()->routeIs('umrah-prayers')) aria-current="page" @endif>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12h7M12 8.5v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span>Doa Umroh</span>
         </a>
         @unless(auth()->user()->can('manage-packages'))
+            <a href="{{ route('packages.browse') }}" class="sidebar-link {{ request()->routeIs('packages.browse') ? 'is-active' : '' }}" @if(request()->routeIs('packages.browse')) aria-current="page" @endif>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2V21" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                <span>Pilih Paket</span>
+            </a>
             <a href="{{ route('orders.index') }}" class="sidebar-link {{ request()->routeIs('orders.index') ? 'is-active' : '' }}" @if(request()->routeIs('orders.index')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
                 <span>Menunggu Persetujuan</span>
@@ -36,6 +42,10 @@
             <a href="{{ route('admin.notifications.index') }}" class="sidebar-link {{ request()->routeIs('admin.notifications.*') ? 'is-active' : '' }}" @if(request()->routeIs('admin.notifications.*')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>Notifikasi Jamaah</span>
+            </a>
+            <a href="{{ route('admin.reports.index') }}" class="sidebar-link {{ request()->routeIs('admin.reports.*') ? 'is-active' : '' }}" @if(request()->routeIs('admin.reports.*')) aria-current="page" @endif>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Rekap Laporan</span>
             </a>
             <a href="{{ route('admin.manasik.index') }}" class="sidebar-link {{ request()->routeIs('admin.manasik.*') ? 'is-active' : '' }}" @if(request()->routeIs('admin.manasik.*')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 3v4M16.5 3v4M4 9h16M8 13h2m4 0h2m-8 4h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>

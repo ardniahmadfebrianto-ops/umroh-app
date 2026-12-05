@@ -8,6 +8,7 @@ use App\Models\PackageDeparture;
 use App\Models\PackageOrder;
 use App\Models\PushSubscription;
 use App\Models\User;
+use App\Services\NotificationDelivery;
 use App\Services\WebPushService;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -20,11 +21,12 @@ class SendDepartureReminders extends Command
 
     protected $description = 'Kirim pengingat otomatis untuk keberangkatan umroh mendatang';
 
-    public function handle(WebPushService $webPush): int
+    public function handle(WebPushService $webPush, NotificationDelivery $delivery): int
     {
         $config = config('services.webpush');
-        if (blank($config['public_key']) || blank($config['private_key'])) {
-            $this->error('Web Push belum dikonfigurasi.');
+        $pushReady = filled($config['public_key']) && filled($config['private_key']);
+        if (! $pushReady && blank(config('services.fonnte.token'))) {
+            $this->error('Web Push dan WhatsApp belum dikonfigurasi.');
 
             return self::FAILURE;
         }
@@ -93,10 +95,7 @@ class SendDepartureReminders extends Command
                 ->distinct()
                 ->pluck('user_id');
 
-            $subscriberIds = PushSubscription::query()
-                ->whereIn('user_id', $approvedUserIds)
-                ->distinct()
-                ->pluck('user_id');
+            $subscriberIds = $delivery->reachableUserIds($approvedUserIds);
 
             if ($subscriberIds->isEmpty()) {
                 continue;
@@ -152,13 +151,7 @@ class SendDepartureReminders extends Command
             }
 
             foreach ($pendingResponses as $response) {
-                $webPush->sendToUser($response->user, [
-                    'title' => $campaign->title,
-                    'body' => $campaign->body,
-                    'url' => route('orders.index'),
-                    'campaign_id' => $campaign->id,
-                    'response_token' => $response->response_token,
-                ]);
+                $delivery->deliver($response->user, $campaign, $response, $departure);
             }
 
             $this->info("Pengingat pukul {$currentTime} terkirim untuk {$packageName}, H-{$daysUntilDeparture}: ".$pendingResponses->count().' jamaah.');

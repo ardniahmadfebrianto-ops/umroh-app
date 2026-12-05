@@ -2,6 +2,11 @@
 
 return [
 
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+        'url' => env('FONNTE_URL', 'https://api.fonnte.com/send'),
+    ],
+
     'webpush' => [
         'subject' => env('VAPID_SUBJECT', 'mailto:admin@example.com'),
         'public_key' => env('VAPID_PUBLIC_KEY'),

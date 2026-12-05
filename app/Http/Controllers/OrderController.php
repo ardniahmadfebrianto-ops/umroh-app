@@ -23,23 +23,18 @@ class OrderController extends Controller
         ]);
     }
 
-    public function create(Package $package): View
+    public function store(Request $request, Package $package, \App\Services\InAppNotifier $inApp): RedirectResponse
     {
-        $package->load(['departures' => fn ($query) => $query->whereDate('departure_date', '>=', today())->where('quota', '>', 0)->orderBy('departure_date')]);
+        abort_if($request->user()->role === 'admin', 403, 'Akun pengelola tidak dapat mendaftar paket.');
 
-        abort_if($package->departures->isEmpty(), 404, 'Tidak ada jadwal dengan kuota tersedia.');
-
-        return view('orders.create', [
-            'package' => $package,
-            'requirements' => Requirement::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
-        ]);
-    }
-
-    public function store(Request $request, Package $package): RedirectResponse
-    {
         $rules = [
             'departure_id' => ['required', 'integer', 'exists:package_departures,id'],
             'traveler_count' => ['required', 'integer', 'min:1', 'max:20'],
+            'phone' => ['required', 'string', 'max:20', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (\App\Services\WhatsAppService::normalize($value) === null) {
+                    $fail('Nomor WhatsApp tidak valid. Contoh: 08123456789.');
+                }
+            }],
         ];
         $requirements = Requirement::query()->where('is_active', true)->orderBy('sort_order')->get();
         foreach ($requirements as $requirement) {
@@ -68,6 +63,8 @@ class OrderController extends Controller
             $answers[$requirement->id] = $value;
         }
 
+        $request->user()->update(['phone' => \App\Services\WhatsAppService::normalize($validated['phone'])]);
+
         DB::transaction(function () use ($request, $package, $departure, $validated, $answers): void {
             $lockedDeparture = $package->departures()->whereKey($departure->id)->lockForUpdate()->firstOrFail();
             abort_if($lockedDeparture->quota < $validated['traveler_count'], 422, 'Kuota keberangkatan tidak mencukupi.');
@@ -81,6 +78,8 @@ class OrderController extends Controller
                 'requirement_answers' => $answers,
             ]);
         });
+
+        $inApp->notifyAdmins('Pendaftaran baru', $request->user()->name.' mendaftar paket '.$package->name.'.', route('admin.orders.index'), 'order');
 
         return to_route('dashboard')->with('status', 'Pendaftaran paket berhasil dikirim. Tim kami akan menghubungi Anda.');
     }

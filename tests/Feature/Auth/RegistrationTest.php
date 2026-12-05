@@ -24,8 +24,8 @@ class RegistrationTest extends TestCase
         $this->post(route('register'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Passw0rd!xyz',
+            'password_confirmation' => 'Passw0rd!xyz',
         ])->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticated();

@@ -12,7 +12,7 @@ use App\Models\PackageOrder;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use App\Models\User;
-use App\Services\WebPushService;
+use App\Services\NotificationDelivery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -77,6 +77,7 @@ class NotificationController extends Controller
                 })
                 ->orderBy('departure_date')
                 ->get(),
+            'jamaahList' => $this->jamaahList(),
             'reusableCampaigns' => NotificationCampaign::query()
                 ->with('departure.package')
                 ->where('is_automatic', false)
@@ -152,13 +153,16 @@ class NotificationController extends Controller
         return to_route('admin.notifications.index')->with('status', $message);
     }
 
-    public function send(Request $request, WebPushService $webPush): RedirectResponse
+    public function send(Request $request, NotificationDelivery $delivery): RedirectResponse
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:80'],
             'body' => ['required', 'string', 'max:240'],
             'url' => ['nullable', 'string', 'max:500'],
-            'audience' => ['required', 'in:all,departure'],
+            'audience' => ['required', 'in:all,departure,selected'],
+            'only_approved' => ['nullable', 'boolean'],
+            'user_ids' => ['nullable', 'required_if:audience,selected', 'array', 'min:1', 'max:1000'],
+            'user_ids.*' => ['integer', 'exists:users,id'],
             'event_type' => ['required_if:audience,departure', 'in:departure,manasik'],
             'package_departure_id' => ['nullable', 'required_if:audience,departure', 'integer', 'exists:package_departures,id'],
         ]);
@@ -186,15 +190,28 @@ class NotificationController extends Controller
                 ->distinct()
                 ->pluck('user_id');
 
-            $userIds = PushSubscription::query()->whereIn('user_id', $approvedUserIds)->distinct()->pluck('user_id');
+            $userIds = $delivery->reachableUserIds($approvedUserIds);
+        } elseif ($data['audience'] === 'selected') {
+            $chosen = User::query()->where('role', 'jamaah')->whereIn('id', $data['user_ids'])->pluck('id');
+            $userIds = $delivery->reachableUserIds($chosen);
+            $skipped = $chosen->count() - $userIds->count();
         } else {
-            $userIds = PushSubscription::query()->distinct()->pluck('user_id');
+            $candidates = User::query()->where('role', 'jamaah')->pluck('id');
+
+            if ($request->boolean('only_approved')) {
+                $candidates = $candidates->intersect(PackageOrder::query()->where('status', 'approved')->distinct()->pluck('user_id'));
+            }
+
+            $userIds = $delivery->reachableUserIds($candidates);
         }
 
         if ($userIds->isEmpty()) {
-            $message = $departure
-                ? 'Belum ada pendaftar disetujui pada jadwal ini yang mengaktifkan notifikasi.'
-                : 'Belum ada jamaah yang mengaktifkan notifikasi.';
+            $message = match (true) {
+                $departure !== null => 'Belum ada pendaftar disetujui pada jadwal ini yang bisa dijangkau (belum aktif push dan belum punya nomor WhatsApp).',
+                $data['audience'] === 'selected' => 'Jamaah yang dipilih belum bisa dijangkau (belum aktif push dan belum punya nomor WhatsApp).',
+                $request->boolean('only_approved') => 'Belum ada jamaah dengan pendaftaran disetujui yang bisa dijangkau (belum aktif push dan belum punya nomor WhatsApp).',
+                default => 'Belum ada jamaah yang bisa dijangkau (belum aktif push dan belum punya nomor WhatsApp).',
+            };
 
             return back()->with('status', $message);
         }
@@ -210,27 +227,71 @@ class NotificationController extends Controller
         ]);
 
         foreach ($userIds as $userId) {
-            $responseTokens[$userId] = $campaign->responses()->create([
+            $campaign->responses()->create([
                 'user_id' => $userId,
                 'response_token' => Str::random(64),
-            ])->response_token;
+            ]);
         }
 
-        User::query()->whereIn('id', $userIds)->each(function (User $user) use ($webPush, $data, $target, $campaign, $responseTokens): void {
-            $webPush->sendToUser($user, [
-                'title' => $data['title'],
-                'body' => $data['body'],
-                'url' => url($target),
-                'campaign_id' => $campaign->id,
-                'response_token' => $responseTokens[$user->id],
-            ]);
+        $responses = $campaign->responses()->get()->keyBy('user_id');
+        User::query()->whereIn('id', $userIds)->each(function (User $user) use ($delivery, $campaign, $responses, $departure): void {
+            $delivery->deliver($user, $campaign, $responses[$user->id], $departure);
         });
 
-        $message = $departure
-            ? 'Notifikasi dikirim ke pendaftar disetujui untuk '.$departure->package->name.' ('.$departure->departure_date->format('d/m/Y').').'
-            : 'Notifikasi dikirim ke semua jamaah yang berlangganan.';
+        $message = match (true) {
+            $departure !== null => 'Notifikasi dikirim ke '.$userIds->count().' pendaftar disetujui untuk '.$departure->package->name.' ('.$departure->departure_date->format('d/m/Y').').',
+            $data['audience'] === 'selected' => 'Notifikasi dikirim ke '.$userIds->count().' jamaah terpilih'.(($skipped ?? 0) > 0 ? ' ('.$skipped.' lainnya belum bisa dijangkau)' : '').'.',
+            $request->boolean('only_approved') => 'Notifikasi dikirim ke '.$userIds->count().' jamaah yang pendaftarannya sudah disetujui.',
+            default => 'Notifikasi dikirim ke '.$userIds->count().' jamaah.',
+        };
 
-        return back()->with('status', $message.' Jamaah dapat memberi konfirmasi melalui tombol pada notifikasi.');
+        return back()->with('status', $message.' Terkirim lewat browser dan WhatsApp sesuai data masing-masing jamaah.');
+    }
+
+    private function jamaahList(): array
+    {
+        $pushIds = PushSubscription::query()->distinct()->pluck('user_id')->flip();
+        $departures = PackageOrder::query()
+            ->with('departure.package')
+            ->where('status', 'approved')
+            ->latest()
+            ->get()
+            ->unique('user_id')
+            ->keyBy('user_id')
+            ->map(fn (PackageOrder $order) => $order->departure);
+
+        return User::query()
+            ->where('role', 'jamaah')
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'phone'])
+            ->map(function (User $user) use ($pushIds, $departures): array {
+                $wa = \App\Services\WhatsAppService::normalize($user->phone) !== null;
+                $push = $pushIds->has($user->id);
+                $departure = $departures->get($user->id);
+
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'wa' => $wa,
+                    'push' => $push,
+                    'reachable' => $wa || $push,
+                    'paket' => $departure?->package?->name ?? '-',
+                    'berangkat' => $departure?->departure_date?->format('d-m-Y') ?? '-',
+                    'manasik' => $departure?->manasik_date?->format('d-m-Y') ?? 'belum ditentukan',
+                ];
+            })
+            ->all();
+    }
+
+    public function testPush(Request $request, \App\Services\WebPushService $webPush): \Illuminate\Http\JsonResponse
+    {
+        return response()->json($webPush->probe(
+            $request->user(),
+            'Tes notifikasi Safar Umroh',
+            'Jika Anda melihat ini, notifikasi browser berfungsi.',
+        ));
     }
 
     public function show(NotificationCampaign $notification): View

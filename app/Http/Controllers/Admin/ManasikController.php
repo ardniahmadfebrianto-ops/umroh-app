@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\NotificationReminderSetting;
 use App\Models\PackageDeparture;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,8 +16,10 @@ class ManasikController extends Controller
         $today = today('Asia/Jakarta')->toDateString();
 
         return view('admin.manasik.index', [
+            'settings' => NotificationReminderSetting::query()->findOrFail(1),
             'schedules' => PackageDeparture::query()
                 ->with('package')
+                ->withCount('orders')
                 ->where(function ($query) use ($today): void {
                     $query->whereDate('departure_date', '>=', $today)
                         ->orWhereDate('manasik_date', '>=', $today);

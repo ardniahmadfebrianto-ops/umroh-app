@@ -46,11 +46,6 @@ class PackageController extends Controller
         return to_route('admin.packages')->with('status', 'Paket umroh berhasil ditambahkan.');
     }
 
-    public function edit(Package $package): View
-    {
-        return view('admin.packages.edit', compact('package'));
-    }
-
     public function update(Request $request, Package $package): RedirectResponse
     {
         $validated = $request->validate([

@@ -38,11 +38,6 @@ class PackageDepartureController extends Controller
         return to_route('admin.packages.departures', $package)->with('status', 'Jadwal keberangkatan berhasil ditambahkan.');
     }
 
-    public function edit(Package $package, PackageDeparture $departure): View
-    {
-        return view('admin.packages.departures.edit', compact('package', 'departure'));
-    }
-
     public function update(Request $request, Package $package, PackageDeparture $departure): RedirectResponse
     {
         $validated = $request->validate([

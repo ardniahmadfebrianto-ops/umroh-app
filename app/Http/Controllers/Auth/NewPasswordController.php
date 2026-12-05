@@ -24,6 +24,7 @@ class NewPasswordController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['email' => \Illuminate\Support\Str::lower(trim((string) $request->input('email')))]);
         $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email'],

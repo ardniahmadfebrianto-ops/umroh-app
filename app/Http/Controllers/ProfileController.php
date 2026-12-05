@@ -19,16 +19,23 @@ class ProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        $request->merge(['email' => \Illuminate\Support\Str::lower(trim((string) $request->input('email')))]);
         $user = $request->user();
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:20', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (filled($value) && \App\Services\WhatsAppService::normalize($value) === null) {
+                    $fail('Nomor WhatsApp tidak valid. Contoh: 08123456789.');
+                }
+            }],
         ]);
 
         if ($user->email !== $validated['email']) {
             $user->email_verified_at = null;
         }
 
+        $validated['phone'] = \App\Services\WhatsAppService::normalize($validated['phone'] ?? null);
         $user->fill($validated)->save();
 
         return back()->with('status', 'profile-updated');

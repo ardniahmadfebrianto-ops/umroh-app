@@ -73,8 +73,8 @@ class PasswordResetTest extends TestCase
         $this->post(route('password.store'), [
             'token' => $token,
             'email' => $user->email,
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Passw0rd!xyz',
+            'password_confirmation' => 'Passw0rd!xyz',
         ])->assertRedirect(route('login'));
 
         $this->assertGuest();

@@ -21,11 +21,6 @@ class RequirementController extends Controller
         return to_route('admin.requirements.index')->with('status', 'Persyaratan berhasil ditambahkan.');
     }
 
-    public function edit(Requirement $requirement): View
-    {
-        return view('admin.requirements.edit', compact('requirement'));
-    }
-
     public function update(Request $request, Requirement $requirement): RedirectResponse
     {
         $requirement->update($this->validated($request));

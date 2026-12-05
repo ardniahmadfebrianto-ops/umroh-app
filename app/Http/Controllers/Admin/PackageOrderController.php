@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PackageOrder;
 use App\Models\Requirement;
+use App\Services\InAppNotifier;
 use App\Services\WebPushService;
+use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -21,7 +23,7 @@ class PackageOrderController extends Controller
         ]);
     }
 
-    public function approve(PackageOrder $order, WebPushService $webPush): RedirectResponse
+    public function approve(PackageOrder $order, WebPushService $webPush, InAppNotifier $inApp, WhatsAppService $whatsApp): RedirectResponse
     {
         if ($order->status !== 'pending') {
             return to_route('admin.orders.index')->with('status', 'Pendaftaran ini sudah diproses.');
@@ -34,6 +36,11 @@ class PackageOrderController extends Controller
             'body' => 'Pendaftaran paket '.$order->package->name.' telah disetujui.',
             'url' => route('orders.index'),
         ]);
+
+        $inApp->notify($order->user, 'Pendaftaran disetujui', 'Pendaftaran paket '.$order->package->name.' telah disetujui.', route('orders.index'), 'order');
+        $whatsApp->send($order->user->phone, "*Pendaftaran disetujui*
+
+Halo {$order->user->name}, pendaftaran paket {$order->package->name} telah disetujui.");
 
         return to_route('admin.orders.index')->with('status', 'Pendaftaran jamaah berhasil disetujui.');
     }
