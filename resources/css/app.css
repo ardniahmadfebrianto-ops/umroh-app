@@ -2312,3 +2312,8 @@ dialog[id^="order-modal-"] .admin-panel-body { display: grid; gap: 18px; padding
 .answer-chip.is-yes { background: #e2f3e6; color: #1f6b43; }
 .answer-chip.is-no { background: #fbe4e0; color: #a23a28; }
 .answer-chip.is-wait { background: #f1f1ea; color: #6f7468; }
+
+/* Mata kata sandi di form non-auth (profil) */
+.pw-field { position: relative; }
+.pw-field .password-toggle { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); }
+.password-toggle:focus-visible { outline: 3px solid rgb(71 133 79 / 35%); }

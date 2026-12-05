@@ -48,17 +48,17 @@
                     </div>
                     <div>
                         <x-input-label for="current_password" value="Kata sandi saat ini" />
-                        <x-text-input id="current_password" name="current_password" type="password" class="mt-1 block w-full" required autocomplete="current-password" />
+                        <x-password-input id="current_password" name="current_password" class="block w-full" required autocomplete="current-password" />
                         <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
                     </div>
                     <div>
                         <x-input-label for="password" value="Kata sandi baru" />
-                        <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
+                        <x-password-input id="password" name="password" class="block w-full" required autocomplete="new-password" />
                         <x-input-error :messages="$errors->get('password')" class="mt-2" />
                     </div>
                     <div>
                         <x-input-label for="password_confirmation" value="Konfirmasi kata sandi baru" />
-                        <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
+                        <x-password-input id="password_confirmation" name="password_confirmation" class="block w-full" required autocomplete="new-password" />
                         <x-password-checklist target="password" confirm="password_confirmation" gate />
                     </div>
                     <x-primary-button>Perbarui kata sandi</x-primary-button>
@@ -75,7 +75,7 @@
                     </div>
                     <div>
                         <x-input-label for="delete_password" value="Konfirmasi dengan kata sandi" />
-                        <x-text-input id="delete_password" name="password" type="password" class="mt-1 block w-full" required autocomplete="current-password" />
+                        <x-password-input id="delete_password" name="password" class="block w-full" required autocomplete="current-password" />
                         <x-input-error :messages="$errors->get('password')" class="mt-2" />
                     </div>
                     <x-danger-button>Hapus akun saya</x-danger-button>

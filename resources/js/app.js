@@ -171,7 +171,7 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    const wrapper = toggle.closest('.auth-input-wrap');
+    const wrapper = toggle.closest('.auth-input-wrap, .pw-field');
     const input = wrapper?.querySelector('[data-password-input]');
     const showIcon = toggle.querySelector('[data-eye-open]');
     const hideIcon = toggle.querySelector('[data-eye-closed]');
@@ -180,10 +180,16 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    input.type = input.type === 'password' ? 'text' : 'password';
-    toggle.setAttribute('aria-label', input.type === 'password' ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi');
-    showIcon.hidden = input.type !== 'password';
-    hideIcon.hidden = input.type === 'password';
+    const reveal = input.type === 'password';
+    const label = reveal ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+
+    input.type = reveal ? 'text' : 'password';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    toggle.setAttribute('aria-pressed', String(reveal));
+    // Ikon SVG tidak mengenal properti .hidden; atributnya harus diatur langsung.
+    showIcon?.toggleAttribute('hidden', reveal);
+    hideIcon?.toggleAttribute('hidden', !reveal);
 });
 
 document.addEventListener('submit', (event) => {
