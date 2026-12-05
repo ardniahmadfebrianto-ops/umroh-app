@@ -413,33 +413,35 @@
                 <table class="package-table notification-history-table">
                     <thead>
                         <tr>
-                            <th>Pengumuman</th>
-                            <th>Bisa hadir</th>
-                            <th>Tidak bisa</th>
-                            <th>Belum menjawab</th>
-                            <th></th>
+                            <th scope="col">Pengumuman</th>
+                            <th scope="col">Jawaban jamaah</th>
+                            <th scope="col" class="package-align-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($campaigns as $campaign)
+                            @php $unanswered = $campaign->responses_count - $campaign->attending_count - $campaign->not_attending_count; @endphp
                             <tr>
                                 <td>
                                     <strong>{{ $campaign->title }}</strong>
                                     <small>{{ ($campaign->is_automatic ? 'Pengingat otomatis · ' : '') . ($campaign->departure ? $campaign->departure->package->name . ' · ' . $campaign->departure->departure_date->format('d/m/Y') : 'Semua jamaah') }}
                                         · {{ $campaign->created_at->format('d M Y, H:i') }}</small>
-                                    <span class="notification-history-body">{{ $campaign->body }}</span>
+                                    <span class="notification-history-body" title="{{ $campaign->body }}">{{ $campaign->body }}</span>
                                 </td>
-                                <td>{{ $campaign->attending_count }}</td>
-                                <td>{{ $campaign->not_attending_count }}</td>
-                                <td>{{ $campaign->responses_count - $campaign->attending_count - $campaign->not_attending_count }}
+                                <td>
+                                    <div class="answer-chips">
+                                        <span class="answer-chip is-yes" title="Bisa hadir"><b>{{ $campaign->attending_count }}</b> hadir</span>
+                                        <span class="answer-chip is-no" title="Tidak bisa hadir"><b>{{ $campaign->not_attending_count }}</b> tidak</span>
+                                        <span class="answer-chip is-wait" title="Belum menjawab"><b>{{ $unanswered }}</b> belum</span>
+                                    </div>
                                 </td>
                                 <td class="notification-history-actions">
                                     <a class="package-action package-action-edit"
-                                        href="{{ route('admin.notifications.show', $campaign) }}">Lihat jawaban</a>
+                                        href="{{ route('admin.notifications.show', $campaign) }}">Lihat</a>
                                 </td>
                             </tr>
                         @empty<tr>
-                                <td colspan="5">Belum ada notifikasi yang dikirim.</td>
+                                <td colspan="3">Belum ada notifikasi yang dikirim.</td>
                             </tr>
                         @endforelse
                     </tbody>

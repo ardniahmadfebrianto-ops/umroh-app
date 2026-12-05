@@ -43,10 +43,6 @@
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>Notifikasi Jamaah</span>
             </a>
-            <a href="{{ route('admin.reports.index') }}" class="sidebar-link {{ request()->routeIs('admin.reports.*') ? 'is-active' : '' }}" @if(request()->routeIs('admin.reports.*')) aria-current="page" @endif>
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Rekap Laporan</span>
-            </a>
             <a href="{{ route('admin.manasik.index') }}" class="sidebar-link {{ request()->routeIs('admin.manasik.*') ? 'is-active' : '' }}" @if(request()->routeIs('admin.manasik.*')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 3v4M16.5 3v4M4 9h16M8 13h2m4 0h2m-8 4h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
                 <span>Jadwal Manasik</span>
@@ -69,6 +65,53 @@
             <span>Profil</span>
         </a>
     </nav>
+    <script>
+        // Penanda menu aktif meluncur dari menu sebelumnya. Dijalankan langsung setelah menu dibuat
+        // (bukan menunggu bundel JS) supaya tidak ada kedipan sebelum penanda terpasang.
+        (() => {
+            const nav = document.querySelector('.sidebar-menu');
+            const active = nav && nav.querySelector('.sidebar-link.is-active');
+            const key = 'safar.nav-indicator';
+            const read = () => { try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { return null; } };
+            const write = (value) => { try { value ? sessionStorage.setItem(key, JSON.stringify(value)) : sessionStorage.removeItem(key); } catch (e) {} };
+
+            if (!nav || !active) { write(null); return; }
+
+            const geometry = (el) => ({ top: el.offsetTop, height: el.offsetHeight });
+            const pill = document.createElement('span');
+            pill.className = 'sidebar-indicator';
+            pill.setAttribute('aria-hidden', 'true');
+            nav.prepend(pill);
+
+            const place = (g) => { pill.style.height = g.height + 'px'; pill.style.transform = 'translateY(' + g.top + 'px)'; };
+            const target = geometry(active);
+            const previous = read();
+            const moved = previous && (previous.top !== target.top || previous.height !== target.height);
+
+            place(moved ? previous : target);
+            write(target);
+
+            // Pastikan menu aktif terlihat bila daftar menu bisa di-scroll.
+            if (active.offsetTop < nav.scrollTop || active.offsetTop + active.offsetHeight > nav.scrollTop + nav.clientHeight) {
+                nav.scrollTop = Math.max(0, active.offsetTop - nav.clientHeight / 2);
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                pill.classList.add('is-ready');
+                place(target);
+            }));
+
+            // Saat diklik: geser seketika dan simpan, agar halaman berikutnya mulai dari posisi ini (tanpa melompat balik).
+            nav.addEventListener('click', (event) => {
+                const link = event.target.closest('.sidebar-link');
+                if (!link || link === active || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target === '_blank') return;
+                const g = geometry(link);
+                pill.classList.add('is-ready');
+                place(g);
+                write(g);
+            });
+        })();
+    </script>
 
     <div class="sidebar-footer">
         <span class="sidebar-footer-mark" aria-hidden="true">

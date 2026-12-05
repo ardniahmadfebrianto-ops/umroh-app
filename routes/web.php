@@ -11,7 +11,6 @@ use App\Http\Controllers\Admin\RequirementController;
 use App\Http\Controllers\Admin\PackageOrderController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\ManasikController;
-use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\NotificationResponseController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,7 +45,6 @@ Route::post('/notifikasi/konfirmasi/{token}', [NotificationResponseController::c
 // Kelola paket hanya tersedia untuk pengelola sistem.
 Route::middleware(['auth', 'can:manage-packages'])->group(function () {
     Route::get('/admin/notifications', [NotificationController::class, 'index'])->name('admin.notifications.index');
-    Route::get('/admin/laporan', [ReportController::class, 'index'])->name('admin.reports.index');
     Route::get('/admin/manasik', [ManasikController::class, 'index'])->name('admin.manasik.index');
     Route::put('/admin/manasik/{departure}', [ManasikController::class, 'update'])->name('admin.manasik.update');
     Route::post('/admin/notifications', [NotificationController::class, 'send'])->name('admin.notifications.send');

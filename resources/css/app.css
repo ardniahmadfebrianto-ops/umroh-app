@@ -1641,7 +1641,6 @@ td.package-actions > :is(a, button, form), td.notification-history-actions > :is
 td.package-actions > :first-child, td.notification-history-actions > :first-child { margin-left: 0; }
 td.package-actions form > .package-action { margin: 0; }
 form.package-actions { display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
-.package-table th:last-child { text-align: right; }
 .package-table td, .registration-table td { vertical-align: middle; }
 .package-action, .registration-detail-button { min-width: 64px; }
 .registration-detail-button { min-height: 34px; padding: 0 14px; border-radius: 10px; font-size: 13px; }
@@ -2244,56 +2243,6 @@ dialog[id^="order-modal-"] .admin-panel-body { display: grid; gap: 18px; padding
 .toast.is-link { cursor: pointer; }
 .toast.is-link:hover { box-shadow: 0 18px 44px rgb(20 50 35 / 26%); }
 
-/* Rekap laporan */
-.report-page { display: grid; gap: 18px; }
-.report-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 16px 18px; border: 1px solid #e5ece2; border-radius: 18px; background: #fff; }
-.report-filter label { display: grid; gap: 6px; color: #5d6d60; font-size: 12px; font-weight: 700; }
-.report-filter .package-form-input { min-width: 150px; }
-.report-filter-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
-.report-link { color: #6b7c6e; font-size: 13px; font-weight: 700; text-decoration: none; }
-.report-link:hover { color: #236443; }
-.report-export { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid #cfdccb; border-radius: 12px; color: #236443; font-size: 13px; font-weight: 700; text-decoration: none; background: #f4f9f2; }
-.report-export:hover { background: #e6f1e3; }
-.report-stats { display: grid; grid-template-columns: 1.3fr repeat(3, 1fr); gap: 14px; }
-.report-stat { display: grid; gap: 4px; padding: 18px 20px; border: 1px solid #e5ece2; border-radius: 18px; background: #fff; }
-.report-stat span { color: #6b7c6e; font-size: 12px; font-weight: 700; }
-.report-stat strong { color: #234130; font: 800 26px 'Manrope', sans-serif; }
-.report-stat small { color: #89958a; font-size: 12px; }
-.report-stat.is-main { border-color: transparent; background: linear-gradient(135deg, #236443, #2f8157); }
-.report-stat.is-main span, .report-stat.is-main small { color: rgb(255 255 255 / 78%); }
-.report-stat.is-main strong { color: #fff; font-size: 30px; }
-.report-stat.is-warn strong { color: #b8620f; }
-.report-split { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.report-type { display: grid; gap: 3px; padding: 16px 20px; border: 1px solid #e5ece2; border-left: 5px solid #2f8157; border-radius: 16px; background: #fff; }
-.report-type.is-haji { border-left-color: #c8962f; }
-.report-type span { color: #6b7c6e; font-size: 12px; font-weight: 700; }
-.report-type strong { color: #234130; font: 800 20px 'Manrope', sans-serif; }
-.report-type small { color: #89958a; font-size: 12px; }
-.report-chart { display: flex; align-items: stretch; gap: 10px; padding: 20px 20px 16px; overflow-x: auto; }
-.report-bar { display: grid; flex: 1 0 64px; grid-template-rows: auto 150px auto auto; justify-items: center; gap: 6px; min-width: 64px; }
-.report-bar-value { color: #234130; font-size: 13px; font-weight: 800; }
-.report-bar-track { display: flex; align-items: flex-end; width: 100%; max-width: 44px; height: 150px; border-radius: 10px; background: #eef3ec; overflow: hidden; }
-.report-bar-track i { display: block; width: 100%; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, #3b9467, #236443); }
-.report-bar b { color: #4c5d50; font-size: 12px; }
-.report-bar small { color: #89958a; font-size: 11px; white-space: nowrap; }
-.report-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
-.report-table tr.is-past td { color: #8a968c; }
-.report-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #e6f4e8; color: #236443; font-size: 12px; font-weight: 700; }
-.report-chip.is-haji { background: #fbf0d6; color: #8a5f0b; }
-.report-muted { color: #89958a; font-size: 12px; }
-.report-meter { height: 8px; min-width: 120px; border-radius: 999px; background: #eef3ec; overflow: hidden; }
-.report-meter i { display: block; height: 100%; border-radius: 999px; background: #2f8157; }
-.report-meter.is-full i { background: #c8742f; }
-.report-empty { padding: 28px 12px; color: #89958a; text-align: center; }
-@media (max-width: 900px) {
-    .report-stats { grid-template-columns: repeat(2, 1fr); }
-    .report-filter-actions { margin-left: 0; width: 100%; }
-}
-@media (max-width: 560px) {
-    .report-stats, .report-split { grid-template-columns: 1fr; }
-    .report-filter label, .report-filter .package-form-input { width: 100%; }
-}
-
 /* Sidebar & topbar melayang (terpisah, melengkung) */
 .app-sidebar { inset: 12px auto 12px 12px; border: 1px solid #e3ebe0; border-radius: 26px; box-shadow: 0 14px 40px rgb(39 72 47 / 10%); }
 .sidebar-menu { flex: 1 1 auto; min-height: 0; margin-right: -6px; padding: 2px 6px 8px 0; align-content: start; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #cfdccb transparent; }
@@ -2343,3 +2292,23 @@ dialog[id^="order-modal-"] .admin-panel-body { display: grid; gap: 18px; padding
 @media (prefers-reduced-motion: reduce) { .sidebar-indicator.is-ready { transition: none; } }
 .push-switch.is-instant .push-switch-track,
 .push-switch.is-instant .push-switch-knob { transition: none; }
+
+/* ---------- Tabel: judul kolom rapi dan sejajar dengan isinya ---------- */
+.package-table thead th { padding: 12px 15px; border-bottom: 1px solid #e8eee5; font-size: 11.5px; line-height: 1.3; letter-spacing: .07em; text-align: left; vertical-align: middle; }
+.package-table thead th.package-align-right, .package-table td.package-align-right { text-align: right; }
+.package-table thead th:first-child, .package-table td:first-child { padding-left: 20px; }
+.package-table thead th:last-child, .package-table td:last-child { padding-right: 20px; }
+.package-table td { vertical-align: middle; }
+
+/* ---------- Riwayat pengumuman ringkas ---------- */
+.notification-history-table td { padding-top: 11px; padding-bottom: 11px; }
+.notification-history-table td:first-child { min-width: 0; max-width: 520px; }
+.notification-history-table td:first-child strong { font-size: 14px; }
+.notification-history-table td:first-child small { margin-top: 2px; font-size: 12px; }
+.notification-history-table .notification-history-body { max-width: 100%; margin-top: 3px; overflow: hidden; font-size: 12.5px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.answer-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.answer-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #eef3ec; color: #5d6d60; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.answer-chip b { font-weight: 800; }
+.answer-chip.is-yes { background: #e2f3e6; color: #1f6b43; }
+.answer-chip.is-no { background: #fbe4e0; color: #a23a28; }
+.answer-chip.is-wait { background: #f1f1ea; color: #6f7468; }

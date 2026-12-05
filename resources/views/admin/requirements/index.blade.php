@@ -17,7 +17,7 @@
             </div>
             <div class="package-table-wrap">
                 <table class="package-table requirement-table">
-                    <thead><tr><th>Urutan</th><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead>
+                    <thead><tr><th>Urutan</th><th>Nama</th><th>Status</th><th class="package-align-right">Aksi</th></tr></thead>
                     <tbody>
                         @forelse($requirements as $requirement)
                             <tr>

@@ -203,7 +203,7 @@ document.addEventListener('submit', (event) => {
 
 function skeletonVariant(path) {
     if (path === '/dashboard' || path === '/') return 'dashboard';
-    if (/^\/admin\/(orders|laporan|notifications\/responses)/.test(path)) return 'table';
+    if (/^\/admin\/(orders|notifications\/responses)/.test(path)) return 'table';
     if (/^\/(profile|admin\/notifications$)/.test(path)) return 'form';
     if (/^\/(admin\/(packages|requirements|manasik)|jamaah|kotak-masuk)/.test(path)) return 'list';
     return 'default';
@@ -671,50 +671,4 @@ document.querySelector('[data-test-push]')?.addEventListener('click', async (eve
     }
 });
 
-// Penanda menu aktif yang meluncur halus dari menu sebelumnya ke menu yang baru.
-(() => {
-    const nav = document.querySelector('.sidebar-menu');
-    const active = nav?.querySelector('.sidebar-link.is-active');
-    const key = 'safar.nav-indicator';
-    let previous = null;
 
-    try {
-        previous = JSON.parse(sessionStorage.getItem(key) || 'null');
-    } catch (e) {}
-
-    if (!nav || !active) {
-        try { sessionStorage.removeItem(key); } catch (e) {}
-
-        return;
-    }
-
-    const pill = document.createElement('span');
-    pill.className = 'sidebar-indicator';
-    pill.setAttribute('aria-hidden', 'true');
-    nav.prepend(pill);
-
-    const place = (top, height) => {
-        pill.style.height = `${height}px`;
-        pill.style.transform = `translateY(${top}px)`;
-    };
-    const geometry = (el) => ({ top: el.offsetTop, height: el.offsetHeight });
-
-    const start = previous ?? geometry(active);
-    place(start.top, start.height);
-    pill.getBoundingClientRect();
-    requestAnimationFrame(() => {
-        pill.classList.add('is-ready');
-        const now = geometry(active);
-        place(now.top, now.height);
-        try { sessionStorage.setItem(key, JSON.stringify(now)); } catch (e) {}
-    });
-
-    nav.addEventListener('click', (event) => {
-        const link = event.target.closest('.sidebar-link');
-
-        if (link && !link.classList.contains('is-active')) {
-            const to = geometry(link);
-            place(to.top, to.height);
-        }
-    });
-})();
