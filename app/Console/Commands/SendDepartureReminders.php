@@ -58,8 +58,16 @@ class SendDepartureReminders extends Command
             return self::SUCCESS;
         }
 
+        $selectedPackageIds = $settings->package_ids;
+        if ($selectedPackageIds === []) {
+            $this->info('Tidak ada paket yang dipilih untuk pengingat otomatis.');
+
+            return self::SUCCESS;
+        }
+
         $departures = PackageDeparture::query()
             ->with('package')
+            ->when($selectedPackageIds !== null, fn ($query) => $query->whereIn('package_id', $selectedPackageIds))
             ->whereDate($eventDateColumn, '>', $today->toDateString())
             ->whereDate($eventDateColumn, '<=', $today->addDays($maxLeadDays)->toDateString())
             ->get();

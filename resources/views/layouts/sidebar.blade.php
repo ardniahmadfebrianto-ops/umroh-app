@@ -33,6 +33,10 @@
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2V21" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
                 <span>Pilih Paket</span>
             </a>
+            <a href="{{ route('packages.recommendations') }}" class="sidebar-link {{ request()->routeIs('packages.recommendations') ? 'is-active' : '' }}" @if(request()->routeIs('packages.recommendations')) aria-current="page" @endif>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                <span>Rekomendasi Paket</span>
+            </a>
             <a href="{{ route('orders.index') }}" class="sidebar-link {{ request()->routeIs('orders.index') ? 'is-active' : '' }}" @if(request()->routeIs('orders.index')) aria-current="page" @endif>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
                 <span>Menunggu Persetujuan</span>

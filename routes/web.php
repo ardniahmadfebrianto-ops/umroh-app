@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PackageRecommendationController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\Admin\RequirementController;
 use App\Http\Controllers\Admin\PackageOrderController;
@@ -27,12 +28,14 @@ Route::view('/panduan-doa-umroh', 'umrah-prayers')
 
 Route::middleware('auth')->get('/jamaah/paket', \App\Http\Controllers\PackageBrowseController::class)->name('packages.browse');
 Route::middleware('auth')->get('/jamaah/pendaftaran', [OrderController::class, 'index'])->name('orders.index');
-Route::middleware('auth')->post('/jamaah/paket/{package}/daftar', [OrderController::class, 'store'])->name('orders.store');
 Route::middleware('auth')->group(function () {
     Route::get('/kotak-masuk', [InboxController::class, 'index'])->name('inbox.index');
     Route::get('/kotak-masuk/feed', [InboxController::class, 'feed'])->name('inbox.feed');
     Route::get('/kotak-masuk/{notification}/buka', [InboxController::class, 'open'])->name('inbox.open');
     Route::post('/kotak-masuk/baca-semua', [InboxController::class, 'readAll'])->name('inbox.read-all');
+    Route::get('/jamaah/rekomendasi-paket', [PackageRecommendationController::class, 'index'])->name('packages.recommendations');
+    Route::get('/jamaah/paket/{package}/daftar', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('/jamaah/paket/{package}/daftar', [OrderController::class, 'store'])->name('orders.store');
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push-subscriptions.store');
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push-subscriptions.destroy');
     Route::get('/notifikasi/{notification}/konfirmasi', [NotificationResponseController::class, 'confirm'])->name('notifications.confirm');

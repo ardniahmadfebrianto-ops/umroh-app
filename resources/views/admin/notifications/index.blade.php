@@ -65,6 +65,22 @@
                     <form method="POST" action="{{ route('admin.notifications.reminder-settings.update') }}"
                         class="notification-settings-form">
                         @csrf @method('PUT')
+                    <fieldset class="notification-rule-card notification-package-rule-card">
+                        <legend>Paket pengingat otomatis</legend>
+                        <p>Pilih paket yang jadwal keberangkatan dan manasiknya diproses. Rentang H- dan jam di bawah berlaku untuk semua paket terpilih.</p>
+                        <details class="notification-package-dropdown" data-package-dropdown>
+                            <summary><span>Pilih paket</span><span class="notification-package-count" data-package-count></span></summary>
+                            <div class="notification-package-options">
+                                @forelse($reminderPackages as $package)
+                                    <label class="notification-package-option"><input type="checkbox" name="package_ids[]" value="{{ $package->id }}" @checked(in_array($package->id, old('package_ids', $selectedReminderPackageIds)))><span>{{ $package->name }}</span></label>
+                                @empty
+                                    <p class="notification-calendar-empty">Belum ada paket dengan jadwal keberangkatan.</p>
+                                @endforelse
+                            </div>
+                        </details>
+                        <x-input-error :messages="$errors->get('package_ids')" />
+                        <x-input-error :messages="$errors->get('package_ids.*')" />
+                    </fieldset>
                         <fieldset class="notification-rule-card">
                             <legend>Pengingat harian</legend>
                             <p>Kirim satu kali sehari dalam rentang ini.</p>
@@ -403,53 +419,32 @@
         </dialog>
 
         <section class="admin-panel notification-history-panel">
-            <div class="admin-panel-heading">
-                <div>
-                    <h2>Riwayat pengumuman</h2>
-                    <p>Pantau jawaban konfirmasi kehadiran jamaah.</p>
-                </div>
-            </div>
-            <div class="package-table-wrap">
-                <table class="package-table notification-history-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Pengumuman</th>
-                            <th scope="col">Jawaban jamaah</th>
-                            <th scope="col" class="package-align-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($campaigns as $campaign)
-                            @php $unanswered = $campaign->responses_count - $campaign->attending_count - $campaign->not_attending_count; @endphp
-                            <tr>
-                                <td>
-                                    <strong>{{ $campaign->title }}</strong>
-                                    <small>{{ ($campaign->is_automatic ? 'Pengingat otomatis · ' : '') . ($campaign->departure ? $campaign->departure->package->name . ' · ' . $campaign->departure->departure_date->format('d/m/Y') : 'Semua jamaah') }}
-                                        · {{ $campaign->created_at->format('d M Y, H:i') }}</small>
-                                    <span class="notification-history-body" title="{{ $campaign->body }}">{{ $campaign->body }}</span>
-                                </td>
-                                <td>
-                                    <div class="answer-chips">
-                                        <span class="answer-chip is-yes" title="Bisa hadir"><b>{{ $campaign->attending_count }}</b> hadir</span>
-                                        <span class="answer-chip is-no" title="Tidak bisa hadir"><b>{{ $campaign->not_attending_count }}</b> tidak</span>
-                                        <span class="answer-chip is-wait" title="Belum menjawab"><b>{{ $unanswered }}</b> belum</span>
+            <div class="admin-panel-heading"><div><h2>Riwayat pengumuman</h2><p>Pilih paket untuk melihat rekap konfirmasi dan pengumuman di dalamnya.</p></div></div>
+            <div class="notification-package-history-list">
+                @forelse($campaignGroups as $group)
+                    <details class="notification-package-history">
+                        <summary>
+                            <span class="notification-package-history-name"><strong>{{ $group['name'] }}</strong><small>{{ $group['campaigns']->count() }} pengumuman</small></span>
+                            <span class="notification-package-history-counts"><span><strong>{{ number_format($group['attending_count'], 0, ',', '.') }}</strong> bisa hadir</span><span><strong>{{ number_format($group['not_attending_count'], 0, ',', '.') }}</strong> tidak bisa</span><span><strong>{{ number_format($group['unanswered_count'], 0, ',', '.') }}</strong> belum menjawab</span></span>
+                        </summary>
+                        <div class="notification-package-history-campaigns">
+                            @foreach($group['campaigns'] as $campaign)
+                                <article class="notification-history-campaign">
+                                    <div class="notification-history-campaign-copy">
+                                        <strong>{{ $campaign->title }}</strong>
+                                        <small>{{ ($campaign->is_automatic ? 'Pengingat otomatis · ' : '').($campaign->departure ? $campaign->departure->departure_date->format('d/m/Y') : 'Semua jamaah') }} · {{ $campaign->created_at->format('d M Y, H:i') }}</small>
+                                        <span class="notification-history-body">{{ $campaign->body }}</span>
                                     </div>
-                                </td>
-                                <td class="notification-history-actions">
-                                    <a class="package-action package-action-edit"
-                                        href="{{ route('admin.notifications.show', $campaign) }}">Lihat</a>
-                                </td>
-                            </tr>
-                        @empty<tr>
-                                <td colspan="3">Belum ada notifikasi yang dikirim.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                                    <div class="notification-history-campaign-stats"><span><strong>{{ $campaign->attending_count }}</strong> bisa hadir</span><span><strong>{{ $campaign->not_attending_count }}</strong> tidak bisa</span><span><strong>{{ $campaign->responses_count - $campaign->attending_count - $campaign->not_attending_count }}</strong> belum menjawab</span></div>
+                                    <a class="package-action package-action-edit" href="{{ route('admin.notifications.show', $campaign) }}">Lihat jawaban</a>
+                                </article>
+                            @endforeach
+                        </div>
+                    </details>
+                @empty
+                    <p class="notification-calendar-empty">Belum ada notifikasi yang dikirim.</p>
+                @endforelse
             </div>
-            @if ($campaigns->hasPages())
-                <div class="registration-pagination">{{ $campaigns->links() }}</div>
-            @endif
         </section>
     </div>
 
@@ -465,6 +460,16 @@
             dialogs.forEach((dialog) => dialog.addEventListener('click', (event) => {
                 if (event.target === dialog) dialog.close();
             }));
+
+            document.querySelectorAll('[data-package-dropdown]').forEach((dropdown) => {
+                const count = dropdown.querySelector('[data-package-count]');
+                const checkboxes = [...dropdown.querySelectorAll('input[name="package_ids[]"]')];
+                const updateCount = () => {
+                    count.textContent = `${checkboxes.filter((checkbox) => checkbox.checked).length} paket dipilih`;
+                };
+                checkboxes.forEach((checkbox) => checkbox.addEventListener('change', updateCount));
+                updateCount();
+            });
 
             const form = document.querySelector('[data-compose-form]');
             if (form) {

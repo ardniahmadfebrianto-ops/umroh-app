@@ -8,6 +8,7 @@ use App\Models\NotificationCampaign;
 use App\Models\NotificationResponse;
 use App\Models\NotificationReminderSetting;
 use App\Models\PackageDeparture;
+use App\Models\Package;
 use App\Models\PackageOrder;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
@@ -23,8 +24,11 @@ class NotificationController extends Controller
     {
         $reminderSettings = NotificationReminderSetting::query()->findOrFail(1);
         $today = CarbonImmutable::today('Asia/Jakarta');
+        $reminderPackages = Package::query()->whereHas('departures')->orderBy('name')->get();
+        $selectedReminderPackageIds = $reminderSettings->package_ids ?? $reminderPackages->modelKeys();
         $reminderPreviews = PackageDeparture::query()
             ->with('package')
+            ->whereIn('package_id', $selectedReminderPackageIds)
             ->where(function ($query) use ($today): void {
                 $query->whereDate('departure_date', '>=', $today->toDateString())
                     ->orWhereDate('manasik_date', '>=', $today->toDateString());
@@ -84,17 +88,33 @@ class NotificationController extends Controller
                 ->latest()
                 ->limit(50)
                 ->get(),
-            'campaigns' => NotificationCampaign::query()->with('departure.package')->withCount([
+            'campaignGroups' => NotificationCampaign::query()->with('departure.package')->withCount([
                 'responses',
                 'responses as attending_count' => fn ($query) => $query->where('response', 'attending'),
                 'responses as not_attending_count' => fn ($query) => $query->where('response', 'not_attending'),
-            ])->latest()->paginate(10),
+            ])->latest()->get()
+                ->groupBy(fn (NotificationCampaign $campaign) => $campaign->departure?->package_id ?? 'all')
+                ->map(function ($campaigns): array {
+                    $departure = $campaigns->first()->departure;
+
+                    return [
+                        'name' => $departure?->package?->name ?? 'Semua jamaah',
+                        'campaigns' => $campaigns,
+                        'attending_count' => $campaigns->sum('attending_count'),
+                        'not_attending_count' => $campaigns->sum('not_attending_count'),
+                        'unanswered_count' => $campaigns->sum(fn ($campaign) => $campaign->responses_count - $campaign->attending_count - $campaign->not_attending_count),
+                    ];
+                })
+                ->sortBy('name')
+                ->values(),
             'attendanceTotals' => [
                 'attending' => \App\Models\NotificationResponse::query()->where('response', 'attending')->count(),
                 'not_attending' => \App\Models\NotificationResponse::query()->where('response', 'not_attending')->count(),
                 'unanswered' => \App\Models\NotificationResponse::query()->whereNull('response')->count(),
             ],
             'reminderSettings' => $reminderSettings,
+            'reminderPackages' => $reminderPackages,
+            'selectedReminderPackageIds' => $selectedReminderPackageIds,
             'reminderPreviews' => $reminderPreviews,
         ]);
     }
@@ -108,6 +128,8 @@ class NotificationController extends Controller
             'frequent_start_day' => ['required', 'integer', 'between:1,60'],
             'frequent_end_day' => ['required', 'integer', 'between:1,60', 'lte:frequent_start_day'],
             'frequent_times' => ['required', 'string', 'max:29'],
+            'package_ids' => ['nullable', 'array'],
+            'package_ids.*' => ['integer', 'distinct', 'exists:packages,id'],
             'test_mode_enabled' => ['nullable', 'boolean'],
             'test_interval_minutes' => ['nullable', 'required_if:test_mode_enabled,1', 'integer', 'in:2,3,5,10'],
         ]);
@@ -138,6 +160,7 @@ class NotificationController extends Controller
             'frequent_start_day' => $data['frequent_start_day'],
             'frequent_end_day' => $data['frequent_end_day'],
             'frequent_times' => $times,
+            'package_ids' => array_map('intval', $data['package_ids'] ?? []),
             'test_mode_enabled' => $testModeEnabled,
             'test_interval_minutes' => $testModeEnabled ? $data['test_interval_minutes'] : $settings->test_interval_minutes,
             'test_user_id' => $testModeEnabled ? $request->user()->id : null,
